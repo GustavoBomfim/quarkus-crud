@@ -96,4 +96,40 @@ class UserServiceImplTest {
         // Verifica se chamou o método findById do repositório exatamente 1 vez com o ID correto
         Mockito.verify(userRepository, Mockito.times(1)).findById(userId);
     }
+
+    @Test
+    void shouldDeleteUserSuccessfullyWhenUserExists() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        
+        // Simula que o repositório conseguiu deletar (retornou true)
+        Mockito.when(userRepository.deleteById(userId)).thenReturn(true);
+
+        // Act
+        boolean isDeleted = userService.deleteUser(userId);
+
+        // Assert
+        assertTrue(isDeleted);
+        
+        // Verifica se chamou o método deleteById do repositório exatamente 1 vez
+        Mockito.verify(userRepository, Mockito.times(1)).deleteById(userId);
+    }
+
+    @Test
+    void shouldReturnFalseWhenDeletingNonExistentUser() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        
+        // Simula que o repositório não encontrou o usuário para deletar (retornou false)
+        Mockito.when(userRepository.deleteById(userId)).thenReturn(false);
+
+        // Act
+        boolean isDeleted = userService.deleteUser(userId);
+
+        // Assert
+        assertFalse(isDeleted);
+        
+        // Verifica se chamou o método deleteById do repositório exatamente 1 vez
+        Mockito.verify(userRepository, Mockito.times(1)).deleteById(userId);
+    }
 }
