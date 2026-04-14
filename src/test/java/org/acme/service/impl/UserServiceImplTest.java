@@ -8,6 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class) // Inicializa os mocks sem subir o Quarkus
@@ -53,5 +55,45 @@ class UserServiceImplTest {
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> userService.createUser(requestDTO));
+    }
+
+    @Test
+    void shouldFindUserByIdSuccessfully() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        UserEntity expectedUser = new UserEntity(userId, "Gustavo", "gustavo@email.com");
+        
+        // Simula que o repositório vai encontrar o usuário
+        Mockito.when(userRepository.findById(userId)).thenReturn(expectedUser);
+
+        // Act
+        UserEntity foundUser = userService.findById(userId);
+
+        // Assert
+        assertNotNull(foundUser);
+        assertEquals(userId, foundUser.getId());
+        assertEquals("Gustavo", foundUser.getNome());
+        assertEquals("gustavo@email.com", foundUser.getEmail());
+        
+        // Verifica se chamou o método findById do repositório exatamente 1 vez com o ID correto
+        Mockito.verify(userRepository, Mockito.times(1)).findById(userId);
+    }
+
+    @Test
+    void shouldReturnNullWhenUserNotFoundById() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        
+        // Simula que o repositório não vai encontrar o usuário (retorna null)
+        Mockito.when(userRepository.findById(userId)).thenReturn(null);
+
+        // Act
+        UserEntity foundUser = userService.findById(userId);
+
+        // Assert
+        assertNull(foundUser);
+        
+        // Verifica se chamou o método findById do repositório exatamente 1 vez com o ID correto
+        Mockito.verify(userRepository, Mockito.times(1)).findById(userId);
     }
 }
